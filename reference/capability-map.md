@@ -1,6 +1,6 @@
 # Orca CLI — Full Capability Map
 
-**Schema:** `orca agent-context --json` → schemaVersion 1, **234 commands**, grouped into
+**Schema:** `orca agent-context --json` → schemaVersion 1, **234 commands** as of the September 2026 snapshot (434 as of 1.4.304, see the update at the bottom), grouped into
 **~20 command areas** (worktrees, terminals, orchestration, browser automation, mobile
 emulator, computer-use, linear, artifacts, automations, skills, environments/hosts/accounts,
 projects/repos, files, per-workspace envs). Orca ships **8 built-in agent skill guides**:
@@ -281,3 +281,63 @@ Ranked by value vs. how often they go unused.
 - **Codex device-auth is required in headless/VM contexts** — plain OAuth login binds a
   loopback callback port the remote host can't reach and just hangs; per-workspace-env setup
   explicitly calls this out and requires `codex login --device-auth` instead.
+
+---
+
+# Update: Orca 1.4.304 (December 2026), now **434 commands**
+
+Source: `orca agent-context --json` on Orca 1.4.304 (schema v1), together with the release notes from 1.4.273 to 1.4.304.
+Everything above still holds. The areas below are the ones that are new since the 234-command snapshot.
+Built-in guides now number **11** (`orca skills list`). The new ones are `orca-computer-use` (was `computer-use`), `orca-jira`
+(+ legacy `jira-tickets`) and `orca-plugin-authoring`.
+
+## 12. Agents by session ID (12 commands)
+- `agent list`: shows every agent, chat and terminal with its Orca session ID.
+- `agent send <id> <text>` returns a request id → `agent wait <request-id>` → `agent read <id>`. Send a message, wait for that turn to finish, then read the reply.
+- Note: an agent that runs as a plain terminal may show `orcaSessionId: null`. For those, keep using `terminal send` / `terminal read`.
+- `agent launch` (starts an agent in a workspace, as a chat or terminal), along with `agent installed`, `agent models`, `agent hooks on|off|status`.
+- You can switch a chat to another installed agent partway through the conversation, right from the composer.
+
+## 13. Bots: standing agents with their own model, tools and chats (25 commands)
+- `bot list`, `bot chats --bot <name>`, `bot chats open`.
+- `bot create` only PROPOSES a bot as a card. It exists once the owner accepts.
+- `bot set --bot <name> --model <id> --effort <level>`: sets the model and reasoning effort per bot.
+- `bot tools` / `bot tools add <url|command> --bot <name>` / `connect` / `rm`: manage a bot's own MCP servers.
+- `bot reply` (answers in the issue/PR/thread that woke the run), plus `bot connectors`, `bot google-setup …`, `bot composio …`,
+  `bot import …` (brings bots over from other apps, leaving secrets out).
+- A bot can be linked to a project. The Activity inbox (Settings → Experimental → Activity Center) gathers every "Needs you".
+
+## 14. Google Workspace + Slack from the CLI (50 commands)
+- `google connect|status|default|disconnect|bot`.
+- `gmail search|read|draft|send|label|archive|mark-read` · `calendar list|get|create|update|delete|respond|suggest-time`
+  · `drive search|list|read|upload|mkdir|move|share` · `docs create|read|append|replace|comment` · `sheets create|read|write|append|upsert`.
+- `slack post|read|find|edit|delete|react|pin|attach|canvas|list|scheduled|check`: acts as a bot.
+- These touch real accounts, so have the agent run them only when the person asks.
+
+## 15. Background GUI control: `orca computer` (16 commands)
+- Drives a native app window without taking the user's mouse or keyboard, and without bringing it forward (where the OS allows):
+  `list-apps`, `get-app-state` (accessibility snapshot), `click`, `type-text`, `paste-text`, `hotkey`, `scroll`, `drag`, `set-value`, `wait`, `launch-app`.
+- Guide: `orca skills get orca-computer-use --full`. Use it only when no CLI, API or file path can do the job.
+
+## 16. Plugins: extend Orca itself (30 commands)
+- `plugin create`, `plugin dev load|watch|reload|inspect`, `plugin check|test|shot|validate`, `plugin install|enable|update|uninstall`, catalogs, `plugin system on|off`.
+- It covers themes, sidebar panels (HTML/TSX), palette commands, and Node workers that respond to workspace and agent events.
+- `plugin enable` for code needs `--approve`. Both `check` and `test` run unsandboxed. Read third-party plugin code before you install it.
+
+## 17. Accounts, servers and health
+- `account add|list|select|rm`: managed agent accounts (claude/codex/opencode/devin). Automatic account switching on usage
+  limits (Claude, then Codex + Antigravity terminals) is a Settings toggle and is off by default. If you have a spend or usage cap
+  you care about, think before turning it on.
+- `auth login|status|logout`, `host list|name|rm`, `pair` / `pair devices|revoke`.
+- `serve` / `serve service install|status|uninstall`: a headless Orca server as a self-restarting background service, while
+  `environment status|update|rollback|recover|stop` manage the remote servers.
+- `terminal-daemon status|restart`, `diagnostics memory`, `profile state exports|rollback`: health and recovery.
+- `workspace cleanup preview|run|report`: always preview before anything is removed.
+- Also: `mcp list`, `speech openai-key …`, `file open|diff|open-changed`, `reference add|list|find|remove`, `chat rename`,
+  `clipboard read|write`, `dialog accept|dismiss`, `capture start|stop`, `storage local|session …`, `extension list|reload`,
+  `project setup-*`, `jira …` (21).
+
+## Behavior changes worth knowing
+- 1.4.300: if Homebrew or a Linux package manager replaces Orca while it runs, Orca restarts into the new version rather than showing a black window.
+- 1.4.296: the Rust terminal host is on by default. 1.4.299: you can approve `orca.yaml` scripts in Project Settings.
+- 1.4.300: workers on paired computers keep the permission setting you saved.

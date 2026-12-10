@@ -1,6 +1,6 @@
 ---
 name: orca
-description: How to work inside Orca (the agent development environment) using the `orca` CLI — the Workspace board, worktrees, terminals, multi-agent orchestration, decision gates, scheduled automations, the embedded browser, iOS/Android emulators, artifacts, and skill sharing. Use whenever a session is running in an Orca pane, or when the task involves the board, spinning up a worktree/room, dispatching to another agent, gating on approval, scheduling an agent, sharing a page as a link, or driving Orca's browser/emulator. Covers all 234 orca commands and pulls Orca's own live command schema so it never goes stale.
+description: How to work inside Orca (the agent development environment) through the `orca` CLI: the Workspace board, worktrees, terminals, multi-agent orchestration, decision gates, scheduled automations, the embedded browser, iOS/Android emulators, artifacts, and skill sharing. Use it whenever a session runs in an Orca pane, or when a task touches the board, spinning up a worktree/room, dispatching to another agent, gating on approval, scheduling an agent, sharing a page as a link, or driving Orca's browser or emulator. Covers all 434 orca commands (as of Orca 1.4.304) and reads Orca's own live command schema so it never goes stale.
 ---
 
 # Orca — how to work inside it
@@ -26,7 +26,7 @@ This keeps autonomous multi-agent work supervised: an agent pauses and waits for
 
 ## Always discover live — don't trust memory or `--help`
 
-`orca --help` hides commands. The **full, authoritative surface is `orca agent-context --json`** (234 commands, schema v1). For exact flags, or after any Orca update, pull it live:
+`orca --help` leaves commands out. The **complete, authoritative surface is `orca agent-context --json`** (434 commands on Orca 1.4.304, schema v1). For exact flags, or after an Orca update, fetch it live:
 
 ```bash
 orca agent-context --json        # every command + schema (source of truth)
@@ -34,7 +34,7 @@ orca skills list                 # Orca's built-in agent guides
 orca skills get <name> --full    # print one full guide as Markdown
 ```
 
-Orca ships built-in agent guides — read the relevant one before a deep task: `orca-cli`, `orchestration`, `orca-emulator` (iOS), `orca-emulator-android`, `orca-linear`, `orca-per-workspace-env`, `computer-use`.
+Orca ships built-in agent guides, so read the relevant one before a deep task: `orca-cli`, `orchestration`, `orca-emulator` (iOS), `orca-emulator-android`, `orca-linear`, `orca-jira`, `orca-per-workspace-env`, `orca-computer-use`, `orca-plugin-authoring` (11 in all, counting two legacy aliases).
 
 **Refresh rule:** when Orca updates, re-check `orca agent-context --json` for new/changed commands. The `reference/capability-map.md` beside this file is a snapshot — the live schema wins if they disagree.
 
@@ -81,6 +81,27 @@ orca orchestration gate-resolve ... ; gate-list
 orca orchestration check --wait ; inbox ; send @all|@codex "..."
 ```
 Language matters: "hand off / give to another agent" = fire-and-forget (no tracking). Use "supervise / wait for results / gate / DAG" to get the tracked coordinator path.
+
+### Message an agent by its session ID
+```bash
+orca agent list --json                          # every agent/chat/terminal + its session ID
+orca agent send <id> "..." --json               # returns a request id
+orca agent wait <request-id> --timeout 600 ; orca agent read <id> --limit 5
+```
+An agent that runs as a plain terminal may have no session ID (`orcaSessionId: null`). For those, use `terminal send` / `terminal read`.
+
+### Bots (standing agents that carry their own model and tools)
+```bash
+orca bot list ; orca bot chats --bot <name>
+orca bot set --bot <name> --model <id> --effort <level>
+orca bot tools --bot <name> ; orca bot tools add <url|command> --bot <name>
+```
+`bot create` only proposes a bot. The owner has to accept it.
+
+### Health checks
+```bash
+orca terminal-daemon status --json ; orca diagnostics memory ; orca workspace cleanup preview
+```
 
 ### Embedded browser (Playwright-style, per worktree)
 ```bash
@@ -135,6 +156,14 @@ orca orchestration worker-start --on <environment> ...      # dispatch a worker 
 8. **Hidden browser devtools** (`console`/`network`/`intercept`) — real request-debugging, not in `--help`.
 9. **Remote/multi-machine orchestration** — one coordinator fans work across paired machines.
 10. **iOS camera injection + permission testing** — hard to do anywhere else.
+
+
+11. **Agents by session ID** (`agent send/wait/read`): direct messages to chat agents that you can track.
+12. **Background GUI control** (`orca computer`): drives native apps and never takes the user's mouse.
+13. **Bots with their own model and tools**: standing helpers tied to a project.
+14. **Plugins**: custom sidebar panels, commands and event workers inside Orca.
+
+**Think before enabling:** automatic account switching when usage limits hit (it keeps agents running on the next account). The Google and Slack commands act on real accounts too, so run them only when asked.
 
 Full detail: `reference/capability-map.md` (snapshot) and `orca agent-context --json` (live).
 

@@ -6,11 +6,11 @@ A drop-in skill that gives an AI coding agent (Claude Code and compatible agents
 
 ## Why this exists
 
-Orca is genuinely powerful. It has a Kanban board, isolated task sandboxes (worktrees), multi-agent orchestration with real approval gates, a built-in scheduler, an embedded browser, mobile emulators, and shareable links — all driven by a command-line tool with **234 commands**.
+Orca is genuinely powerful. A Kanban board, isolated task sandboxes (worktrees), multi-agent orchestration with real approval gates, a built-in scheduler, an embedded browser, mobile emulators, and shareable links, all of it driven by a command-line tool with **434 commands** (as of Orca 1.4.304).
 
 That power comes with a catch: **the full surface is buried.** `orca --help` doesn't even list all of it (some of the best commands only show up in the machine schema). If you're a career developer, you'll dig through it. If you're not — if you're a self-taught builder who leans on an AI agent to do the heavy lifting — a lot of what Orca can do stays invisible, and you never use it.
 
-This skill fixes that from the other side. Instead of asking *you* to learn 234 commands, it teaches **the agent** the whole surface, so:
+This skill fixes that from the other end. Rather than asking *you* to learn 434 commands, it teaches **the agent** the full surface, so:
 
 - **The agent can actually use all of Orca on your behalf** — not just the handful of features it stumbled into.
 - **The agent can explain what Orca offers, in plain words, as it goes** — so you learn the tool by watching it work, instead of reading docs.
@@ -23,7 +23,7 @@ Yes, Orca already has a CLI. This isn't a replacement for it — it's the layer 
 ## What's inside
 
 - **`SKILL.md`** — the guide the agent loads: the core pattern (dispatch work, then gate on human approval), the "always pull the live command list" rule, plain-English recipes for every job, and the high-value features people miss.
-- **`reference/capability-map.md`** — the full map of all 234 commands, grouped by area, one plain line each.
+- **`reference/capability-map.md`**: the full map of all 434 commands, grouped by area, with one plain line each.
 
 ## How it works
 
